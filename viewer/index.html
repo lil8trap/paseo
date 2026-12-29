@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>Paseo · Avatar Crowd Simulator</title>
+<style>/*style.css*/</style>
+</head>
+<body>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<defs>
+<symbol id="pause" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M5 4h5v16H5zm9 0h5v16h-5z"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4 20 12 6 20Z"/></symbol>
+<symbol id="back" viewBox="0 0 24 24"><path d="M3 5v6h6M3 11a9 9 0 1 1 2 7"/></symbol>
+<symbol id="plot" viewBox="0 0 24 24"><path d="M4 20V6m5 14V11m6 9V4m5 16v-8" stroke-width="2.6"/></symbol>
+<symbol id="full" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></symbol>
+<symbol id="exitFull" viewBox="0 0 24 24"><path d="M9 3v6H3m18 0h-6V3M3 15h6v6m6 0v-6h6"/></symbol>
+<symbol id="question" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4.7 2.5c-1 .7-1.7 1.15-1.7 2.2M12 17h.01"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="crowd" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.7"/><path d="M2.4 20v-1a5 5 0 0 1 5-5H11a5 5 0 0 1 5 5v1m.3-15a3.3 3.3 0 0 1 0 6.4m1.6 3.2a5 5 0 0 1 3.7 5.4"/></symbol>
+<symbol id="cam" viewBox="0 0 24 24"><path d="M4 6.5h3L8.5 4h7L17 6.5h3c1.1 0 2 1 2 2V18a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8.5c0-1 .9-2 2-2Z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+<symbol id="cross" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+<symbol id="eye" viewBox="0 0 24 24"><path d="M2 12Q12-3 22 12 12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+<symbol id="target" viewBox="0 0 24 24"><path d="M12 2v4M2 12h4m12 0h4M12 18v4"/><circle cx="12" cy="12" r="7.25"/><circle cx="12" cy="12" r="1"/></symbol>
+<symbol id="track" viewBox="0 0 24 24"><path d="M2 12h5l4-9 4 18 3-9h4"/></symbol>
+<symbol id="hide" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></symbol>
+<symbol id="mouse" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="7"/><path d="M12 6v4"/></symbol>
+</defs>
+</svg>
+
+<header>
+  <div class="brand"><svg aria-hidden="true" viewBox="0 0 40 34" fill="none"><path fill="currentColor" d="M1 29 11 8h7L8 29zm10 0L24 2h7L18 29zm11 0 8-17h7l-8 17z"/></svg>Paseo</div>
+  <span class="subtitle">Avatar Crowd Simulator</span>
+  <div class="spacer"></div>
+  <span class="status" id="status">Running</span>
+  <button class="action" id="compare" title="Compare animation modes (B)"><svg><use href="#plot"/></svg>Compare<span class="wide"> modes</span></button>
+  <button class="icon" id="help" title="How to use Paseo (?)" aria-label="Help"><svg><use href="#question"/></svg></button>
+  <button class="icon" id="fullScreen" title="Full screen (F)" aria-label="Toggle full screen"><svg><use href="#full"/></svg></button>
+</header>
+<main>
+  <canvas id="view" tabindex="0" aria-label="3D crowd in a city square. Drag to orbit, scroll to zoom, click an avatar to follow."></canvas>
+  <div id="startup" role="status">Building the plaza…</div>
+  <section class="panel crowd">
+    <button class="row heading" id="togglePanel" aria-controls="settings" aria-expanded="true">
+      <svg><use href="#crowd"/></svg> Crowd controls <span class="spacer"></span><svg class="chevron"><use href="#arrow"/></svg>
+    </button>
+    <div id="settings">
+      <label class="row" for="amount">Avatars <output id="population" for="amount">360</output></label>
+      <input id="amount" type="range" min="1" max="1000" value="360" step="1" aria-label="Avatar count">
+      <div class="row ends"><span>1</span><span>1,000</span></div>
+      <div class="label">Animation mode</div>
+      <div class="segments" role="group" aria-label="Animation mode">
+        <button id="base" aria-pressed="false" title="Update all visible poses at 60 Hz">Full rate</button>
+        <button id="adaptive" aria-pressed="true" title="Sample poses according to camera distance">Adaptive</button>
+      </div>
+      <div class="row toggle"><label for="cull">Frustum culling</label><input id="cull" type="checkbox" role="switch" checked></div>
+      <div class="row toggle"><label for="tint">Color by rate</label><input id="tint" type="checkbox" role="switch"></div>
+      <div class="divider"></div>
+      <div class="row minor"><span>Pose updates</span><span id="drawn">— drawn</span></div>
+      <div class="bands" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="legend">
+        <div><span><i></i>60 Hz</span><b id="near">—</b></div>
+        <div><span><i></i>30 Hz</span><b id="middle">—</b></div>
+        <div><span><i></i>15 Hz</span><b id="far">—</b></div>
+      </div>
+    </div>
+  </section>
+  <section class="panel monitor">
+    <button class="row" id="toggleStats" aria-expanded="true" aria-controls="metrics" title="Frame time and animation work">
+      <svg><use href="#track"/></svg><b id="fps">—</b><span>FPS</span><span class="spacer"></span><svg class="chevron"><use href="#arrow"/></svg>
+    </button>
+    <div id="metrics">
+      <canvas id="graph" width="352" height="70" aria-label="Recent frame times"></canvas>
+      <div class="row small"><span>Frame p95</span><b id="p95">—</b></div>
+      <div class="row small"><span>Poses / tick</span><b id="samples">—</b></div>
+    </div>
+  </section>
+  <div class="panel note" id="note"><svg><use href="#mouse"/></svg>Drag to orbit <i></i> Scroll to zoom <i></i> Click to follow</div>
+  <button id="following" class="panel note" hidden><svg><use href="#target"/></svg><span></span><svg><use href="#cross"/></svg></button>
+  <nav class="panel dock" aria-label="Simulation playback">
+    <button id="restart" class="icon" title="Restart the crowd (R)" aria-label="Restart"><svg><use href="#back"/></svg></button>
+    <button id="playback" class="icon" title="Pause or play (Space)" aria-label="Pause"><svg><use href="#pause"/></svg></button>
+    <label class="picker"><select id="speed" title="Playback speed" aria-label="Playback speed">
+      <option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option>
+    </select><span id="rate">1×</span><svg><use href="#arrow"/></svg></label>
+    <div class="stem"></div>
+    <svg class="camera"><use href="#cam"/></svg>
+    <div class="views" role="group" aria-label="Camera presets">
+      <button id="plaza" aria-pressed="true" title="Plaza view (1)">Plaza</button>
+      <button id="street" aria-pressed="false" title="Street view (2)">Street</button>
+      <button id="aerial" aria-pressed="false" title="Aerial view (3)">Aerial</button>
+    </div>
+  </nav>
+  <div class="panel zoom">
+    <button class="icon" id="plusBtn" title="Zoom in (+)" aria-label="Zoom in"><svg><use href="#plus"/></svg></button>
+    <button class="icon" id="minusBtn" title="Zoom out (−)" aria-label="Zoom out"><svg><use href="#minus"/></svg></button>
+    <button class="icon" id="home" title="Reset camera (Home)" aria-label="Reset camera"><svg><use href="#target"/></svg></button>
+  </div>
+  <button class="panel icon" id="clean" title="Hide or show controls (H)" aria-label="Toggle controls"><svg><use href="#hide"/></svg></button>
+</main>
+<dialog id="guide">
+ <div class="row heading"><h2>Explore the plaza</h2><button aria-label="Close" class="icon close"><svg><use href="#cross"/></svg></button></div>
+ <p>Drag to orbit. Shift-drag or right-drag to pan. Scroll or pinch to zoom. Select a walker to follow them, then click the tracking label to let go.</p>
+ <div class="shortcuts">
+  <span>Pause or resume</span><kbd>Space</kbd><span>Restart walkers</span><kbd>R</kbd>
+  <span>Plaza, street, aerial</span><kbd>1 · 2 · 3</kbd><span>Reset camera</span><kbd>Home</kbd>
+  <span>Switch animation mode</span><kbd>A</kbd><span>Color by rate</span><kbd>C</kbd>
+  <span>Compare both modes</span><kbd>B</kbd><span>Hide controls</span><kbd>H</kbd>
+ </div>
+ <p><strong>Full rate</strong> samples every walker in view at 60 Hz. <strong>Adaptive</strong> keeps that rate inside 9 m, then uses 30 Hz up to 18 m and 15 Hz beyond. It blends the poses between samples. Movement always runs at 60 ticks per simulated second.</p>
+ <p>Frustum culling skips pose and drawing work for offscreen walkers. The p95 value is the time within which 95% of recent frames finished. Pose counts include any look-ahead samples.</p>
+ <button class="action close">Back to simulation</button>
+</dialog>
+<dialog id="lab">
+ <div class="row heading"><h2>Compare modes</h2><button aria-label="Close comparison" class="icon close"><svg><use href="#cross"/></svg></button></div>
+ <p id="labInfo"></p>
+ <div id="progress"><progress max="405" value="0"></progress><p id="runningLab" role="status">Warming up…</p></div>
+ <div id="findings" hidden>
+  <div id="highlight"></div>
+  <table><thead><tr><th>Per tick</th><th>Full rate</th><th>Adaptive</th></tr></thead>
+  <tbody id="benchRows"></tbody></table>
+  <p id="deviation"></p>
+  <p class="footnote">The test times animation and visibility checks in WebAssembly. It excludes movement, rendering and GPU work. Browser timer precision and other tabs can affect results.</p>
+  <div class="row choices"><button class="secondary" id="again">Run again</button><button class="action" id="export">Save CSV</button></div>
+ </div>
+</dialog>
+<script>
+'use strict';
+/*mesh.js*/
+/*renderer.js*/
+/*player.js*/
+</script>
+<!-- {{LICENSE}} -->
+</body>
+</html>
