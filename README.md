@@ -2,7 +2,7 @@
 
 How much animation work can a crowded plaza skip while keeping nearby walkers smooth?
 
-[🚀 Launch Interactive Demo](https://lil8trap.github.io/paseo/Paseo.html)
+[ Launch Interactive Demo](https://lil8trap.github.io/paseo/Paseo.html)
 
 Paseo runs up to 1,000 articulated walkers in a 3D city square. A C++20 engine handles movement, visibility, pose sampling and instance transforms. The interactive viewer runs that engine as WebAssembly and draws the scene with WebGL 2.
 
